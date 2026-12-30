@@ -1,0 +1,33 @@
+# 评分标准与改进建议配置（与指标数值计算彻底解耦，可按学员水平维护多份配置）
+
+m6_foot_align:
+  # 主指标 value = edge_offset_ratio（未踩线时，进球线到最近鞋缘距离 / 归一化体宽；踩线时为 0）
+  direction: lower_is_better
+  rules:
+    - grade: excellent
+      label: "优秀（踩线稳定）"
+      max_value: 0.0
+      advice: "支撑脚已稳踩进球线，下盘对线准确。"
+    - grade: good
+      label: "良好（轻微擦边）"
+      max_value: 0.12
+      advice: "支撑脚非常接近进球线，建议微调脚掌位置使进球线更靠近脚心/前脚掌。"
+    - grade: needs_work
+      label: "待改进（偏离进球线）"
+      max_value: 999.0
+      advice: "支撑脚明显偏离进球线，建议先让支撑脚踩实进球线后再俯身下趴。"
+
+# 后续并行指标接入示例（取消注释即可启用）：
+# m1_elbow_align:
+#   direction: lower_is_better
+#   rules:
+#     - { grade: excellent, label: "优秀", max_value: 0.05, advice: "大臂基本位于击球平面正上方。" }
+#     - { grade: good, label: "良好", max_value: 0.12, advice: "肘部略有偏离，注意收紧大臂。" }
+#     - { grade: needs_work, label: "待改进", max_value: 999.0, advice: "肘部明显偏离击球线（避免鸡翅膀）。" }
+#
+# m4_forearm_angle:
+#   direction: lower_is_better
+#   rules:
+#     - { grade: excellent, label: "优秀", max_value: 4.0, advice: "小臂垂直度良好。" }
+#     - { grade: good, label: "良好", max_value: 8.0, advice: "小臂略有倾斜。" }
+#     - { grade: needs_work, label: "待改进", max_value: 999.0, advice: "小臂明显倾斜，出杆易偏摆。" }

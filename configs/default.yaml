@@ -1,0 +1,63 @@
+view: rear
+handedness: auto   # auto | right | left
+
+video:
+  sample_fps: 5.0  # uniform sampling fps for video inputs (keeps inference fast)
+
+cache:
+  enabled: true
+  dir: .cache/perception
+
+perception:
+  pose:
+    backend: rtmlib         # rtmlib | mediapipe
+    mode: balanced          # lightweight | balanced | performance (rtmlib)
+    device: cpu             # cpu | cuda | mps
+    backend_engine: onnxruntime
+    min_score: 0.25
+    target_player: main     # main (largest centered/bottom person)
+  cue_line:
+    backend: wrist_butt     # wrist_butt | mock_gt
+    vertical_only: true     # true for rear view; false allows slight forearm tilt
+    butt_search: true       # refine wrist x using dark circular cue butt nearby
+    butt_roi_scale: 0.28    # ROI radius relative to body scale
+    butt_blend: 0.65        # blend weight when cue butt is found
+    gt_file: datasets/m6_foot_align/labels.json
+  scale:
+    backend: body_scale     # body_scale (hip -> shoulder -> bbox fallback)
+    min_score: 0.25
+  aim_window:
+    backend: posture_window # bent-over posture gate + pre-shot stable aiming window
+    min_score: 0.20
+    max_torso_leg_ratio: 0.48    # (hip_y - shoulder_y) / (ankle_y - hip_y)
+    max_torso_thigh_ratio: 0.90  # fallback: (hip_y - shoulder_y) / (knee_y - hip_y)
+    max_torso_scale_ratio: 1.35  # fallback: (hip_y - shoulder_y) / scale_px
+    trim_start_sec: 0.30         # skip initial settling frames right after bending down
+    trim_end_sec: 0.30           # skip delivery / early-rise frames at the end
+    hit_margin_sec: 0.20         # cutoff before hit_frame when hit_event is provided
+    max_window_sec: 1.50         # keep at most the last 1.5s before stroke
+    min_segment_sec: 0.40        # minimum continuous bent-over run duration
+    max_gap_frames: 1            # bridge isolated 1-frame pose jitter
+    detect_stroke_onset: true    # auto-exclude post-shot follow-through / hold frames
+    stroke_min_post_drop: 0.22   # sustained wrist y drop after stroke (ratio of scale)
+    stroke_min_surge: 0.30       # local delivery surge in wrist y (ratio of scale)
+
+metrics:
+  enabled:
+    - m6_foot_align
+  thresholds_file: configs/thresholds.yaml
+  params:
+    m6_foot_align:
+      min_kpt_conf: 0.20
+      shoe_pad_ratio: 0.08    # slight pad for shoe toe/heel thickness relative to foot_len_x
+      margin_ratio: 0.03      # extra tolerance relative to body scale to count as on-line
+      min_foot_span_ratio: 0.08  # below this, foot faces camera nearly vertically
+      aim_gate: true          # skip standing / non-aiming frames
+      foot_drift_threshold: 0.15  # flag foot movement/re-adjustment during aiming (ratio of scale)
+
+viz:
+  draw_pose: false
+  layers: all               # all | list of metric ids
+  save_image: true
+  save_json: true
+  save_csv: true

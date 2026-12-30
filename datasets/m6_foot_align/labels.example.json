@@ -1,0 +1,11 @@
+{
+  "C001_aim.jpg": {
+    "is_on_line": false,
+    "cue_x0": 642,
+    "note": "示例格式：is_on_line 为人工判定是否踩线；cue_x0（或 cue_line: [[x1,y1],[x2,y2]]）可选，用于 mock_gt 解耦调试或计算进球线误差"
+  },
+  "C004_aim.jpg": {
+    "is_on_line": true,
+    "cue_line": [[662, 0], [662, 1920]]
+  }
+}
